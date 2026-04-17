@@ -1,0 +1,141 @@
+﻿<Window x:Class="HybridFlowPM.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:views="clr-namespace:HybridFlowPM.Views"
+        xmlns:local="clr-namespace:HybridFlowPM"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ЛЕВАЯ ПАНЕЛЬ: СПИСОК ПРОЕКТОВ -->
+        <Border Background="{DynamicResource MaterialDesignCardBackground}" 
+                BorderThickness="0,0,1,0" 
+                BorderBrush="{DynamicResource MaterialDesignDivider}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="ПРОЕКТЫ" Margin="16" FontWeight="Bold" 
+                           Style="{StaticResource MaterialDesignHeadline6TextBlock}"/>
+
+                <!-- Список проектов с редактированием и удалением -->
+                <ListBox Grid.Row="1" ItemsSource="{Binding Projects}" 
+                         SelectedItem="{Binding SelectedProject}" 
+                         HorizontalContentAlignment="Stretch"
+                         Margin="0,8">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <!-- Grid на всю ширину панели -->
+                            <Grid Margin="0,2" Background="Transparent" Width="220">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <!-- Название -->
+                                    <ColumnDefinition Width="Auto"/>
+                                    <!-- Кнопка меню -->
+                                </Grid.ColumnDefinitions>
+
+                                <!-- 1. Просто текст названия (не редактируемый напрямую) -->
+                                <TextBlock Text="{Binding Name}" 
+                                    VerticalAlignment="Center" 
+                                    Margin="10,0,0,0"
+                                    FontSize="14"
+                                    TextTrimming="CharacterEllipsis"/>
+
+                                <!-- 2. Кнопка с тремя точками и выпадающим меню -->
+                                <!-- Кнопка меню (три точки) -->
+                                <md:PopupBox Grid.Column="1" 
+                                            StaysOpen="True" 
+                                            PlacementMode="BottomAndAlignRightEdges"
+                                            Foreground="Gray"
+                                            ToolTip="Управление проектом">
+                                    <StackPanel Width="180" Margin="10">
+                                        <TextBlock Text="УПРАВЛЕНИЕ" FontWeight="Bold" Opacity="0.5" FontSize="10" Margin="0,0,0,10"/>
+
+                                        <!-- Поле для переименования -->
+                                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" 
+                                                md:HintAssist.Hint="Имя проекта"
+                                                Style="{StaticResource MaterialDesignFloatingHintTextBox}">
+                                            <TextBox.InputBindings>
+                                                <KeyBinding Key="Enter" Command="{Binding DataContext.SaveChangesCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                            </TextBox.InputBindings>
+                                        </TextBox>
+
+                                        <Separator Margin="0,10"/>
+
+                                        <!-- Кнопка удаления -->
+                                        <Button Content="УДАЛИТЬ ПРОЕКТ" 
+                                                Foreground="Red"
+                                                Command="{Binding DataContext.DeleteProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                Style="{StaticResource MaterialDesignFlatButton}"
+                                                Height="35"/>
+                                    </StackPanel>
+                                </md:PopupBox>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <Button Grid.Row="2" Content="СОЗДАТЬ ПРОЕКТ" 
+                        Command="{Binding AddProjectCommand}" 
+                        Margin="16" 
+                        Style="{StaticResource MaterialDesignRaisedButton}"/>
+            </Grid>
+        </Border>
+
+        <!-- ПРАВАЯ ЧАСТЬ: РАБОЧАЯ ОБЛАСТЬ -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Шапка проекта -->
+            <materialDesign:ColorZone Mode="PrimaryMid" Padding="16" materialDesign:ElevationAssist.Elevation="Dp4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding SelectedProject.Name, FallbackValue='Выберите проект'}" 
+                               Style="{StaticResource MaterialDesignHeadline5TextBlock}" 
+                               VerticalAlignment="Center"/>
+
+                    <Button Grid.Column="1" Content="СОХРАНИТЬ ВСЁ" 
+                            Command="{Binding SaveChangesCommand}"
+                            Style="{StaticResource MaterialDesignFlatMidBgButton}"
+                            Foreground="White"/>
+                </Grid>
+            </materialDesign:ColorZone>
+
+            <!-- ВКЛАДКИ -->
+            <TabControl Grid.Row="1">
+                <TabControl.Resources>
+                    <Style TargetType="TabItem" BasedOn="{StaticResource MaterialDesignTabItem}">
+                        <Setter Property="Width" Value="200"/>
+                        <Setter Property="FontSize" Value="14"/>
+                    </Style>
+                </TabControl.Resources>
+
+                <TabItem Header="WATERFALL (ПЛАН)">
+                    <views:GanttView />
+                </TabItem>
+
+                <TabItem Header="AGILE (ДОСКА)">
+                    <views:KanbanView />
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </Grid>
+</Window>
